@@ -4,7 +4,7 @@
 
 * [Task Configuration](#task-configuration)
 * [Step 1 – Pre-Synthesis and Post-Synthesis Simulation](#step-1--pre-synthesis-and-post-synthesis-simulation)
-* [Step 2: 13-Corner Reference Static Timing Analysis (STA)](YOUR_STEP_2_REPOSITORY_LINK)
+* [Step 2: 13-Corner Reference Static Timing Analysis (STA)](https://github.com/YOUR_USERNAME/YOUR_STEP_2_REPOSITORY)
 
 ---
 
