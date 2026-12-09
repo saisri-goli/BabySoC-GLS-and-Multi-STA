@@ -6,6 +6,7 @@
 * [Step 1 – Pre-Synthesis and Post-Synthesis Simulation](#step-1--pre-synthesis-and-post-synthesis-simulation)
 * [Step 2: 13-Corner Reference Static Timing Analysis (STA)](#step-2-13-corner-reference-static-timing-analysis-sta)
 * [Step 3: Manual STA Prediction](#step-3-manual-sta-prediction)
+* [Step 4: Custom STA – With Clock Uncertainty](#step-4-custom-sta--with-clock-uncertainty)
 
 ---
 
