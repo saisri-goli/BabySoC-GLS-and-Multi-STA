@@ -390,13 +390,9 @@ For the focus corner `ff_n40C_1v56`:
 
 ## Observations
 
-* Best reference setup slack: +3.44 ns at `ff_100C_1v95`.
-* Worst reference setup slack: -57.57 ns at `ss_n40C_1v28`.
+* Best reference setup slack: +2.30 ns at `ff_100C_1v95`.
+* Worst reference setup slack: -56.12 ns at `ss_n40C_1v28`.
 * Setup uncertainty reduces predicted setup slack by 0.10 ns.
 * Hold uncertainty reduces predicted hold slack by 0.08 ns.
-* The predicted values will be verified against actual STA results in the next step.
 
-## Conclusion
-
-Manual timing prediction provides an estimate of the impact of clock uncertainty on setup and hold timing. These predicted values serve as a reference for comparison with custom-constrained OpenSTA results.
 
