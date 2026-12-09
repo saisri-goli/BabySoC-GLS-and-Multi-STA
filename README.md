@@ -5,6 +5,7 @@
 * [Task Configuration](#task-configuration)
 * [Step 1 – Pre-Synthesis and Post-Synthesis Simulation](#step-1--pre-synthesis-and-post-synthesis-simulation)
 * [Step 2: 13-Corner Reference Static Timing Analysis (STA)](#step-2-13-corner-reference-static-timing-analysis-sta)
+* [Step 3: Manual STA Prediction](#step-3-manual-sta-prediction)
 
 ---
 
@@ -329,3 +330,73 @@ Reference STA was successfully performed on the synthesized VSDBabySoC netlist a
 * `output/sta/reference.sdc`
 * `output/sta/run_reference_sta.tcl`
 * `output/sta/pvt_results/` – 13 corner-wise STA log files
+
+# Step 3: Manual STA Prediction
+
+## Objective
+
+Manually predict the effect of setup and hold clock uncertainty on timing slack before performing custom-constrained STA.
+
+## Clock Uncertainty
+
+* Setup uncertainty: 0.10 ns
+* Hold uncertainty: 0.08 ns
+* Focus corner: `ff_n40C_1v56`
+
+## Manual Prediction Formulas
+
+### Setup Slack
+
+Predicted Setup Slack = Reference Setup Slack − Setup Uncertainty
+
+### Hold Slack
+
+Predicted Hold Slack = Reference Hold Slack − Hold Uncertainty
+
+## Prediction Calculations
+
+For the focus corner `ff_n40C_1v56`:
+
+* Reference setup slack = -0.73 ns
+* Predicted setup slack = -0.73 − 0.10 = **-0.83 ns**
+* Reference hold slack = +0.30 ns
+* Predicted hold slack = 0.30 − 0.08 = **+0.22 ns**
+
+## Prediction Calculations Hand Written 
+
+![Setup and Hold Slack Prediction Calculations](images/day3_prediction_calculations.png)
+
+## Reference vs Predicted Setup Slack Across 13 PVT Corners
+
+| S.No | PVT Corner     | Reference Setup Slack (ns) | Predicted Setup Slack (ns) |
+| ---: | -------------- | -------------------------: | -------------------------: |
+|    1 | `tt_025C_1v80` |                      -0.70 |                      -0.80 |
+|    2 | `ff_100C_1v65` |                      +0.78 |                      -0.68 |
+|    3 | `ff_100C_1v95` |                      +2.30 |                      +2.20 |
+|    4 | `ff_n40C_1v56` |                      -0.73 |                      -0.83 |
+|    5 | `ff_n40C_1v65` |                      +0.37 |                      -0.27 |
+|    6 | `ff_n40C_1v76` |                      +1.31 |                      +1.21 |
+|    7 | `ss_100C_1v40` |                     -16.05 |                     -16.15 |
+|    8 | `ss_100C_1v60` |                      -8.70 |                      -8.80 |
+|    9 | `ss_n40C_1v28` |                     -56.12 |                     -56.22 |
+|   10 | `ss_n40C_1v35` |                     -35.70 |                     -35.80 |
+|   11 | `ss_n40C_1v40` |                     -26.87 |                     -26.97 |
+|   12 | `ss_n40C_1v44` |                     -22.19 |                     -22.29 |
+|   13 | `ss_n40C_1v76` |                      -6.27 |                      -6.37 |
+
+## Setup Slack vs PVT Corner
+
+![Reference vs Predicted Setup Slack Across 13 PVT Corners](images/setup_slack_vs_pvt.png)
+
+## Observations
+
+* Best reference setup slack: +3.44 ns at `ff_100C_1v95`.
+* Worst reference setup slack: -57.57 ns at `ss_n40C_1v28`.
+* Setup uncertainty reduces predicted setup slack by 0.10 ns.
+* Hold uncertainty reduces predicted hold slack by 0.08 ns.
+* The predicted values will be verified against actual STA results in the next step.
+
+## Conclusion
+
+Manual timing prediction provides an estimate of the impact of clock uncertainty on setup and hold timing. These predicted values serve as a reference for comparison with custom-constrained OpenSTA results.
+
