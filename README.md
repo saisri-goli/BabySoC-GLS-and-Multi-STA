@@ -395,4 +395,180 @@ For the focus corner `ff_n40C_1v56`:
 * Setup uncertainty reduces predicted setup slack by 0.10 ns.
 * Hold uncertainty reduces predicted hold slack by 0.08 ns.
 
+# Step 4: Custom STA – With Clock Uncertainty
 
+## Objective
+
+Perform Static Timing Analysis (STA) on VSDBabySoC using custom clock constraints with setup and hold uncertainty. Run the analysis across all 13 PVT corners and compare the results against the reference STA performed without uncertainty.
+
+## 1. Timing Constraints
+
+| Parameter | Value |
+|---|---:|
+| Clock pin | `pll/CLK` |
+| Clock period | 10.00 ns |
+| Setup uncertainty | 0.10 ns |
+| Hold uncertainty | 0.08 ns |
+| Focus corner | `ff_n40C_1v56` |
+| Number of PVT corners | 13 |
+
+## 2. Custom SDC File
+
+**File:** `constraints/custom.sdc`
+
+```tcl
+set_units -time ns
+
+# Clock constraint
+create_clock [get_pins {pll/CLK}] -name clk -period 10.00
+
+# Clock uncertainty
+set_clock_uncertainty -setup 0.10 [get_clocks clk]
+set_clock_uncertainty -hold 0.08 [get_clocks clk]
+```
+
+The custom SDC applies:
+- 0.10 ns setup uncertainty.
+- 0.08 ns hold uncertainty.
+
+## 3. STA Execution
+
+OpenSTA was used to analyse the synthesized VSDBabySoC netlist across all 13 PVT corners.
+
+The standard-cell timing library was changed for each corner, while the synthesized netlist, PLL/DAC timing libraries and custom SDC constraints remained the same.
+
+### Execution command
+
+```bash
+sta -exit output/sta/run_custom_sta.tcl \
+> output/sta/custom_results/${corner}.log 2>&1
+```
+
+
+## 4. Reference vs Custom STA Results
+
+The following tables compare the reference STA results without clock uncertainty against the custom STA results with setup uncertainty of 0.10 ns and hold uncertainty of 0.08 ns.
+
+### 4.1 Worst Setup Slack vs PVT Corner
+
+| PVT Corner | Without Uncertainty (ns) | With Uncertainty (ns) |
+|---|---:|---:|
+| `tt_025C_1v80` | -0.70 | -0.80 |
+| `ff_100C_1v65` | +0.78 | +0.68 |
+| `ff_100C_1v95` | +2.30 | +2.20 |
+| `ff_n40C_1v56` | -0.73 | -0.83 |
+| `ff_n40C_1v65` | +0.37 | +0.27 |
+| `ff_n40C_1v76` | +1.31 | +1.21 |
+| `ss_100C_1v40` | -16.05 | -16.15 |
+| `ss_100C_1v60` | -8.70 | -8.80 |
+| `ss_n40C_1v28` | -56.12 | -56.22 |
+| `ss_n40C_1v35` | -35.70 | -35.80 |
+| `ss_n40C_1v40` | -26.87 | -26.97 |
+| `ss_n40C_1v44` | -22.19 | -22.29 |
+| `ss_n40C_1v76` | -6.27 | -6.37 |
+
+### Graph 1: Worst Setup Slack vs PVT Corner
+
+![Worst Setup Slack vs PVT Corner](images/worst_setup_slack_vs_pvt_corner.png)
+
+### 4.2 Worst Hold Slack vs PVT Corner
+
+| PVT Corner | Without Uncertainty (ns) | With Uncertainty (ns) |
+|---|---:|---:|
+| `tt_025C_1v80` | +0.32 | +0.24 |
+| `ff_100C_1v65` | +0.25 | +0.17 |
+| `ff_100C_1v95` | +0.20 | +0.12 |
+| `ff_n40C_1v56` | +0.30 | +0.22 |
+| `ff_n40C_1v65` | +0.26 | +0.18 |
+| `ff_n40C_1v76` | +0.23 | +0.15 |
+| `ss_100C_1v40` | +0.91 | +0.83 |
+| `ss_100C_1v60` | +0.65 | +0.57 |
+| `ss_n40C_1v28` | +1.84 | +1.76 |
+| `ss_n40C_1v35` | +1.36 | +1.28 |
+| `ss_n40C_1v40` | +1.13 | +1.05 |
+| `ss_n40C_1v44` | +1.00 | +0.92 |
+| `ss_n40C_1v76` | +0.51 | +0.43 |
+
+### Graph 2: Worst Hold Slack vs PVT Corner
+
+![Worst Hold Slack vs PVT Corner](images/worst_hold_slack_vs_pvt_corner.png)
+
+
+### 4.3 Worst Negative Slack (WNS) vs PVT Corner
+
+| PVT Corner | Without Uncertainty (ns) | With Uncertainty (ns) |
+|---|---:|---:|
+| `tt_025C_1v80` | -0.70 | -0.80 |
+| `ff_100C_1v65` | 0.00 | 0.00 |
+| `ff_100C_1v95` | 0.00 | 0.00 |
+| `ff_n40C_1v56` | -0.73 | -0.83 |
+| `ff_n40C_1v65` | 0.00 | 0.00 |
+| `ff_n40C_1v76` | 0.00 | 0.00 |
+| `ss_100C_1v40` | -16.05 | -16.15 |
+| `ss_100C_1v60` | -8.70 | -8.80 |
+| `ss_n40C_1v28` | -56.12 | -56.22 |
+| `ss_n40C_1v35` | -35.70 | -35.80 |
+| `ss_n40C_1v40` | -26.87 | -26.97 |
+| `ss_n40C_1v44` | -22.19 | -22.29 |
+| `ss_n40C_1v76` | -6.27 | -6.37 |
+
+### Graph 3: WNS vs PVT Corner
+
+![WNS vs PVT Corner](images/wns_vs_pvt_corner.png)
+
+### 4.4 Total Negative Slack (TNS) vs PVT Corner
+
+| PVT Corner | Without Uncertainty (ns) | With Uncertainty (ns) |
+|---|---:|---:|
+| `tt_025C_1v80` | -174.17 | -199.57 |
+| `ff_100C_1v65` | 0.00 | 0.00 |
+| `ff_100C_1v95` | 0.00 | 0.00 |
+| `ff_n40C_1v56` | -180.33 | -205.73 |
+| `ff_n40C_1v65` | 0.00 | 0.00 |
+| `ff_n40C_1v76` | 0.00 | 0.00 |
+| `ss_100C_1v40` | -9505.30 | -9599.30 |
+| `ss_100C_1v60` | -4079.73 | -4148.98 |
+| `ss_n40C_1v28` | -40763.79 | -40864.43 |
+| `ss_n40C_1v35` | -26333.94 | -26431.27 |
+| `ss_n40C_1v40` | -19820.87 | -19918.19 |
+| `ss_n40C_1v44` | -16109.90 | -16207.22 |
+| `ss_n40C_1v76` | -2940.31 | -3007.00 |
+
+### Graph 4: TNS vs PVT Corner
+
+![TNS vs PVT Corner](images/tns_vs_pvt_corner.png)
+
+## 5. Graphical Comparison
+
+All four graphs compare reference STA without uncertainty against custom STA with uncertainty.
+
+- Blue line: Without uncertainty.
+- Orange line: With uncertainty.
+- X-axis: PVT corners.
+- Y-axis: Timing (ns).
+
+## 6. Key Observations
+
+- All 13 corners have positive hold slack.
+- Seven corners show setup timing violations.
+- Setup slack decreases by 0.10 ns across all corners.
+- Hold slack decreases by 0.08 ns across all corners.
+- WNS becomes more negative at corners with setup violations.
+- TNS also becomes more negative after applying uncertainty.
+
+## 7. Focus Corner Analysis – ff_n40C_1v56
+
+| Metric | Without Uncertainty | With Uncertainty |
+|---|---:|---:|
+| Worst Setup Slack (ns) | -0.73 | -0.83 |
+| Worst Hold Slack (ns) | +0.30 | +0.22 |
+| WNS (ns) | -0.73 | -0.83 |
+| TNS (ns) | -180.33 | -205.73 |
+
+## 8. Conclusion
+
+Custom STA was successfully performed on the synthesized VSDBabySoC design across all 13 PVT corners using OpenSTA.
+
+The addition of setup and hold clock uncertainty reduced the corresponding timing margins. The comparison of setup slack, hold slack, WNS and TNS demonstrates the impact of clock uncertainty on timing analysis across different process, voltage and temperature conditions.
+
+The `ss_n40C_1v28` corner remains the worst setup corner, while `ff_100C_1v95` has the smallest positive hold margin in the custom STA results.
