@@ -8,6 +8,7 @@
 * [Step 3: Manual STA Prediction](#step-3-manual-sta-prediction)
 * [Step 4: Custom STA – With Clock Uncertainty](#step-4-custom-sta--with-clock-uncertainty)
 * [Step 5: Deep Dive – Setup and Hold Timing Analysis](#step-5-deep-dive--setup-and-hold-timing-analysis)
+* [Step 6: Think and Answer – PVT Corner Comparison](#step-6-think-and-answer-pvt-corner-comparison)
 ---
 
 ## Task Configuration
@@ -782,3 +783,74 @@ The worst setup path was identified between flip-flops `_9532_` and `_10513_`, w
 The worst hold path was identified between flip-flops `_9404_` and `_9414_`, with a positive slack of 0.22 ns and no intermediate combinational cells.
 
 This analysis helped understand the difference between maximum-delay setup analysis and minimum-delay hold analysis, along with cell-level timing contributions and slack calculations.
+
+# Step 6 – Think and Answer: PVT Corner Comparison
+
+## Objective
+
+Compare the worst setup timing path at two PVT corners:
+
+* Typical corner: `tt_025C_1v80`
+* Focus corner: `ff_n40C_1v56`
+
+The objective is to check whether the critical path has the same startpoint and endpoint and understand how PVT variations affect timing.
+
+## 1. Analysis Configuration
+
+| Parameter         | Value          |
+| ----------------- | -------------- |
+| Design            | VSDBabySoC     |
+| Timing Tool       | OpenSTA 2.3.0  |
+| Clock Period      | 10.00 ns       |
+| Setup Uncertainty | 0.10 ns        |
+| Hold Uncertainty  | 0.08 ns        |
+| Typical Corner    | `tt_025C_1v80` |
+| Focus Corner      | `ff_n40C_1v56` |
+
+The same synthesized netlist and custom SDC constraints from Step 4 were used. Only the standard-cell timing library was changed.
+
+## 2. Worst Setup Path Comparison
+
+The following table compares the worst setup paths obtained from both PVT corners.
+
+![PVT Corner Comparison Table](images/pvt_corner_comparison.png)
+
+## Ubuntu Output
+<img width="842" height="733" alt="step 6" src="https://github.com/user-attachments/assets/9a150b58-dd4d-411f-9a54-8e92d3531778" />
+
+
+### Key Results
+
+| Parameter          |                    tt_025C_1v80 |                    ff_n40C_1v56 |
+| ------------------ | ------------------------------: | ------------------------------: |
+| Startpoint         |                        `_9532_` |                        `_9532_` |
+| Endpoint           |                       `_10513_` |                       `_10513_` |
+| Cell Sequence      | DFF → INV → O21AI → A21OI → DFF | DFF → INV → O21AI → A21OI → DFF |
+| Data Arrival Time  |                        10.53 ns |                        10.53 ns |
+| Data Required Time |                         9.73 ns |                         9.71 ns |
+| Worst Setup Slack  |                    **-0.80 ns** |                    **-0.83 ns** |
+| Timing Status      |                        Violated |                        Violated |
+
+## 3. Observations
+
+1. Both PVT corners have the same startpoint (`_9532_`) and endpoint (`_10513_`).
+2. The critical path follows the same sequence of standard cells in both corners.
+3. Individual cell delays differ because process, voltage and temperature conditions affect cell propagation delays.
+4. The setup slack is -0.80 ns at the typical corner and -0.83 ns at the focus corner.
+
+## 4. Why Can the Critical Path Move Between PVT Corners?
+
+Different PVT conditions affect standard-cell delays differently.
+
+* Process variations change transistor characteristics and drive strength.
+* Supply voltage affects switching speed.
+* Temperature influences transistor performance and propagation delay.
+
+Since different logic paths contain different cells, their delays may change by different amounts across PVT corners. Consequently, a different path can become the critical path at another corner, even though the synthesized netlist remains unchanged.
+
+## 5. Conclusion
+
+The worst setup path at `tt_025C_1v80` and `ff_n40C_1v56` has the same startpoint (`_9532_`) and endpoint (`_10513_`). However, individual cell delays and setup slack differ due to PVT variations. The setup slack is -0.80 ns at the typical corner and -0.83 ns at the focus corner.
+
+This comparison demonstrates how process, voltage and temperature variations influence cell delays and can cause the critical path to change across different PVT corners.
+
