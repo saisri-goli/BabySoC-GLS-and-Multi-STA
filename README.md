@@ -686,7 +686,7 @@ $$
 
 ### Setup Path – Handwritten Diagram and Calculation
 
-![Worst Setup Path Handwritten Notes](images/setup_handwritten.png)
+![Worst Setup Path Handwritten Notes](images/setup_handwritten.jpeg)
 
 ## 4. Worst Hold Path Analysis
 
@@ -760,7 +760,7 @@ $$
 
 ### Hold Path – Handwritten Diagram and Calculation
 
-![Worst Hold Path Handwritten Notes](images/hold_handwritten.png)
+![Worst Hold Path Handwritten Notes](images/hold_handwritten.jpeg)
 
 ## 5. Final Comparison
 
