@@ -813,7 +813,7 @@ The same synthesized netlist and custom SDC constraints from Step 4 were used. O
 
 The following table compares the worst setup paths obtained from both PVT corners.
 
-![PVT Corner Comparison Table](images/pvt_corner_comparison.png)
+![PVT Corner Comparison Table](images/pvt_corner_comparison.jpeg)
 
 ## Ubuntu Output
 <img width="842" height="733" alt="step 6" src="https://github.com/user-attachments/assets/9a150b58-dd4d-411f-9a54-8e92d3531778" />
