@@ -573,3 +573,212 @@ Custom STA was successfully performed on the synthesized VSDBabySoC design acros
 The addition of setup and hold clock uncertainty reduced the corresponding timing margins. The comparison of setup slack, hold slack, WNS and TNS demonstrates the impact of clock uncertainty on timing analysis across different process, voltage and temperature conditions.
 
 The `ss_n40C_1v28` corner remains the worst setup corner, while `ff_100C_1v95` has the smallest positive hold margin in the custom STA results.
+
+# Step 5 – Deep Dive: Setup and Hold Timing Analysis
+
+## Objective
+
+Perform a detailed timing-path analysis for the `ff_n40C_1v56` PVT corner using OpenSTA.
+
+The objective is to identify the worst setup and hold paths, examine the cell-by-cell delay contributions, calculate timing slack, and manually draw both timing paths.
+
+## 1. Analysis Configuration
+
+| Parameter         | Value                               |
+| ----------------- | ----------------------------------- |
+| Design            | VSDBabySoC                          |
+| Timing tool       | OpenSTA 2.3.0                       |
+| PVT corner        | `ff_n40C_1v56`                      |
+| Clock             | `pll/CLK`                           |
+| Clock period      | 10.00 ns                            |
+| Setup uncertainty | 0.10 ns                             |
+| Hold uncertainty  | 0.08 ns                             |
+| Timing library    | `sky130_fd_sc_hd__ff_n40C_1v56.lib` |
+
+The synthesized netlist and custom SDC constraints from Step 4 were used.
+
+## 2. OpenSTA Commands
+
+### Worst Setup Path – Maximum Delay
+
+```tcl
+report_checks -path_delay max -fields {slew cap input_pins fanout}
+```
+
+### Worst Hold Path – Minimum Delay
+
+```tcl
+report_checks -path_delay min -fields {slew cap input_pins fanout}
+```
+
+## 3. Worst Setup Path Analysis
+
+**Path Type:** Maximum delay
+
+| Parameter          | Value        |
+| ------------------ | ------------ |
+| Startpoint         | `_9532_`     |
+| Endpoint           | `_10513_`    |
+| Path Group         | `clk`        |
+| Data Arrival Time  | 10.53 ns     |
+| Data Required Time | 9.71 ns      |
+| Setup Slack        | **-0.83 ns** |
+| Status             | VIOLATED     |
+
+### Cell-by-cell delay breakdown
+
+| Cell                | Cell Type                | Incremental Delay (ns) |
+| ------------------- | ------------------------ | ---------------------: |
+| `_9532_`            | D Flip-Flop (clock-to-Q) |                   4.91 |
+| `_8103_`            | Inverter                 |                   5.07 |
+| `_9334_`            | O21AI                    |                   0.49 |
+| `_9335_`            | A21OI                    |                   0.05 |
+| **Total (rounded)** |                          |              **10.52** |
+
+The reported total data arrival time is 10.53 ns. The small difference is due to rounding of the displayed incremental delays.
+
+### Setup Slack Calculation
+
+Data arrival time:
+
+$$
+T_{arrival}=4.91+5.07+0.49+0.05
+$$
+
+$$
+T_{arrival}\approx10.53\ ns
+$$
+
+Data required time:
+
+$$
+T_{required}=T_{clock}-T_{uncertainty}-T_{setup}
+$$
+
+$$
+=10.00-0.10-0.19
+$$
+
+$$
+T_{required}=9.71\ ns
+$$
+
+Setup slack:
+
+$$
+Slack=T_{required}-T_{arrival}
+$$
+
+$$
+=9.71-10.53
+$$
+
+$$
+\boxed{Slack=-0.83\ ns}
+$$
+
+**Observation:** The setup path violates timing by 0.83 ns. The inverter `_8103_` contributes the largest incremental delay of 5.07 ns in this path.
+
+### Setup Path – Terminal Output
+
+![Worst Setup Path Terminal Output](images/setup_output.png)
+
+### Setup Path – Handwritten Diagram and Calculation
+
+![Worst Setup Path Handwritten Notes](images/setup_handwritten.png)
+
+## 4. Worst Hold Path Analysis
+
+**Path Type:** Minimum delay
+
+| Parameter          | Value        |
+| ------------------ | ------------ |
+| Startpoint         | `_9404_`     |
+| Endpoint           | `_9414_`     |
+| Path Group         | `clk`        |
+| Data Arrival Time  | 0.27 ns      |
+| Data Required Time | 0.05 ns      |
+| Hold Slack         | **+0.22 ns** |
+| Status             | MET          |
+
+### Cell-by-cell delay breakdown
+
+| Path Element | Description              | Delay (ns) |
+| ------------ | ------------------------ | ---------: |
+| `_9404_`     | D Flip-Flop (clock-to-Q) |       0.26 |
+| Direct net   | Net delay (rounded)      |       0.01 |
+| **Total**    | Data arrival time        |   **0.27** |
+
+There are no intermediate combinational cells in the reported hold path.
+
+### Hold Slack Calculation
+
+Data arrival time:
+
+$$
+T_{arrival}=0.26+0.01
+$$
+
+$$
+T_{arrival}=0.27\ ns
+$$
+
+Data required time:
+
+$$
+T_{required}=T_{uncertainty}-T_{hold}
+$$
+
+$$
+=0.08-0.03
+$$
+
+$$
+T_{required}=0.05\ ns
+$$
+
+Hold slack:
+
+$$
+Slack=T_{arrival}-T_{required}
+$$
+
+$$
+=0.27-0.05
+$$
+
+$$
+\boxed{Slack=+0.22\ ns}
+$$
+
+**Observation:** The hold path meets timing with a positive slack of 0.22 ns.
+
+### Hold Path – Terminal Output
+
+![Worst Hold Path Terminal Output](images/hold_output.png)
+
+### Hold Path – Handwritten Diagram and Calculation
+
+![Worst Hold Path Handwritten Notes](images/hold_handwritten.png)
+
+## 5. Final Comparison
+
+| Parameter     | Worst Setup Path | Worst Hold Path |
+| ------------- | ---------------: | --------------: |
+| Path Type     |          Maximum |         Minimum |
+| Startpoint    |         `_9532_` |        `_9404_` |
+| Endpoint      |        `_10513_` |        `_9414_` |
+| Data Arrival  |         10.53 ns |         0.27 ns |
+| Data Required |          9.71 ns |         0.05 ns |
+| Slack         |         -0.83 ns |        +0.22 ns |
+| Timing Status |         VIOLATED |             MET |
+
+## 6. Conclusion
+
+Detailed setup and hold timing analysis was performed for the `ff_n40C_1v56` corner using OpenSTA.
+
+The worst setup path was identified between flip-flops `_9532_` and `_10513_`, with a negative slack of 0.83 ns. The path contains an inverter, an O21AI gate and an A21OI gate.
+
+The worst hold path was identified between flip-flops `_9404_` and `_9414_`, with a positive slack of 0.22 ns and no intermediate combinational cells.
+
+This analysis helped understand the difference between maximum-delay setup analysis and minimum-delay hold analysis, along with cell-level timing contributions and slack calculations.
