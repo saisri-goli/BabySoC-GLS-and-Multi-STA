@@ -366,7 +366,7 @@ For the focus corner `ff_n40C_1v56`:
 
 ## Prediction Calculations Hand Written 
 
-![Setup and Hold Slack Prediction Calculations](images/day3_prediction_calculations.png)
+![Setup and Hold Slack Prediction Calculations](images/day3_prediction_calculations.jpeg)
 
 ## Reference vs Predicted Setup Slack Across 13 PVT Corners
 
@@ -388,7 +388,7 @@ For the focus corner `ff_n40C_1v56`:
 
 ## Setup Slack vs PVT Corner
 
-![Reference vs Predicted Setup Slack Across 13 PVT Corners](images/setup_slack_vs_pvt.png)
+![Reference vs Predicted Setup Slack Across 13 PVT Corners](images/setup_slack_vs_pvt.jpeg)
 
 ## Observations
 
@@ -538,7 +538,7 @@ The following tables compare the reference STA results without clock uncertainty
 
 ### Graph 4: TNS vs PVT Corner
 
-![TNS vs PVT Corner](images/tns_vs_pvt_corner.png)
+![TNS vs PVT Corner](images/tns_vs_pvt_corner.jpeg)
 
 ## 5. Graphical Comparison
 
