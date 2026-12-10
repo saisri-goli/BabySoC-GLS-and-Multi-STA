@@ -7,7 +7,7 @@
 * [Step 2: 13-Corner Reference Static Timing Analysis (STA)](#step-2-13-corner-reference-static-timing-analysis-sta)
 * [Step 3: Manual STA Prediction](#step-3-manual-sta-prediction)
 * [Step 4: Custom STA – With Clock Uncertainty](#step-4-custom-sta--with-clock-uncertainty)
-* [Step 5: Deep Dive – Setup and Hold Timing Analysis](#step-5-deep-dive-setup-and-hold-timing-analysis)
+* [Step 5: Deep Dive – Setup and Hold Timing Analysis](#step-5-deep-dive--setup-and-hold-timing-analysis)
 ---
 
 ## Task Configuration
