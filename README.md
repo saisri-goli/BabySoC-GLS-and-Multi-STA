@@ -848,6 +848,80 @@ Different PVT conditions affect standard-cell delays differently.
 
 Since different logic paths contain different cells, their delays may change by different amounts across PVT corners. Consequently, a different path can become the critical path at another corner, even though the synthesized netlist remains unchanged.
 
+### Four-Digit Setup and Hold Timing Reports
+
+The custom STA analysis was performed with the following clock constraints:
+
+* Clock period: 10.00 ns
+* Setup uncertainty: 0.10 ns
+* Hold uncertainty: 0.08 ns
+* Focus corner: `ff_n40C_1v56`
+
+The OpenSTA `-digits 4` option was used to display timing values with four decimal places.
+
+**Maximum Delay Report – Setup Analysis**
+
+The worst setup path starts at `_9532_` and ends at `_10513_`. The inverter `_8103_` (`sky130_fd_sc_hd__clkinv_1`) contributes a delay of 5.0691 ns.
+
+| Parameter          | Value (ns) |
+| ------------------ | ---------: |
+| Data arrival time  |    10.5349 |
+| Data required time |     9.7092 |
+| Worst setup slack  |    -0.8257 |
+| WNS                |    -0.8257 |
+| TNS                |  -205.7342 |
+
+![Custom STA Maximum Delay Report](images/custom_sta_max_4digit.png)
+
+**Minimum Delay Report – Hold Analysis**
+
+The worst hold path starts at `_9404_` and ends at `_9414_`.
+
+| Parameter          | Value (ns) |
+| ------------------ | ---------: |
+| Data arrival time  |     0.2680 |
+| Data required time |     0.0501 |
+| Worst hold slack   |    +0.2179 |
+
+![Custom STA Minimum Delay Report](images/custom_sta_min_4digit.png)
+
+**Observation**
+
+The maximum-delay report shows a setup violation with a worst slack of -0.8257 ns. The minimum-delay report shows that the hold requirement is met, with a positive slack of 0.2179 ns.
+
+These four-decimal reports provide the precise setup and hold timing results for the custom SDC with clock uncertainties.
+
+---
+
+## Step 5 – High-Fanout Inverter Analysis
+
+The worst setup path contains inverter `_8103_`, a `sky130_fd_sc_hd__clkinv_1` standard cell.
+
+The maximum-delay report provides the following values:
+
+| Parameter               |                       Value |
+| ----------------------- | --------------------------: |
+| Inverter instance       |                    `_8103_` |
+| Cell type               | `sky130_fd_sc_hd__clkinv_1` |
+| Inverter delay          |                   5.0671 ns |
+| Output load capacitance |                   0.4394 pF |
+| Fanout                  |                   255 loads |
+
+The fanout value of 255 was identified in the earlier Task 17 analysis for the same net.
+
+**Maximum-Delay Report – Slew, Capacitance, Delay and Time**
+
+![Maximum Delay Report Showing Inverter Load and Delay](images/max_delay_fanout_load.png)
+
+### Explanation
+
+The inverter `_8103_` drives a high-fanout net connected to 255 loads. The accumulated output load capacitance is 0.4394 pF.
+
+This capacitive load affects the inverter's output transition and propagation delay. The inverter contributes 5.0671 ns to the worst setup path, making it the largest individual delay contribution in the reported path.
+
+Thus, the fanout of 255 and output load of 0.4394 pF provide a numerical explanation of the high-fanout delay observed in Task 17.
+
+
 ## 5. Conclusion
 
 The worst setup path at `tt_025C_1v80` and `ff_n40C_1v56` has the same startpoint (`_9532_`) and endpoint (`_10513_`). However, individual cell delays and setup slack differ due to PVT variations. The setup slack is -0.80 ns at the typical corner and -0.83 ns at the focus corner.
